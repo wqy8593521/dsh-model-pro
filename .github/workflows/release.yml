@@ -13,6 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history + tags so the release-notes compare link can name the
+          # previous tag (`git describe --tags --abbrev=0 vX.Y.Z^`).
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -53,6 +57,13 @@ jobs:
           tar tzf "$TARBALL" | grep -q 'package/dist/host.js' || { echo "ERROR: dist/host.js not in tarball"; exit 1; }
           tar tzf "$TARBALL" | grep -q 'package/dist/client.js' || { echo "ERROR: dist/client.js not in tarball"; exit 1; }
 
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/v}"
+          node scripts/extract-release-notes.mjs "$VERSION" > release-notes.md
+          echo "----- release-notes.md -----"
+          cat release-notes.md
+
       - name: Publish to npm
         run: npm publish --access public
         env:
@@ -61,6 +72,9 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          # Use the version's CHANGELOG section as the body instead of GitHub's
+          # auto-generated notes (which, without PR metadata, collapse to a bare
+          # "Full Changelog" line).
+          body_path: release-notes.md
           files: |
             *.tgz

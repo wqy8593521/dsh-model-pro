@@ -1,6 +1,6 @@
 {
   "name": "dsh-model-pro",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Model Pro — DSH plugin for llm-pi-ai provider lifecycle: create/edit, custom headers, enable/disable with uninstall-restore safety, smart routing, composites, observability, and per-model connectivity tests",
   "type": "module",
   "main": "dist/host.js",
@@ -63,7 +63,7 @@
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-ui-renderer",
         "@deepseek-ai/dsh-client-ui-slots",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-api-gateway"
@@ -74,9 +74,13 @@
     "@noble/ciphers": "^2.3.0"
   },
   "peerDependencies": {
+    "@deepseek-ai/dsh-typert-protocol": ">=0.1.0-rc.7 <0.3.0",
     "@deepseek-ai/schemastery": "*"
   },
   "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-typert-protocol": {
+      "optional": true
+    },
     "@deepseek-ai/schemastery": {
       "optional": true
     }

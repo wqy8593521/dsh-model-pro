@@ -9,11 +9,16 @@
  *   npm run release -- patch --no-build   # skip local build (CI builds anyway)
  *
  * Steps: verify clean tree -> build+test (unless --no-build) -> bump version in
- * package.json (no tag yet) -> prepend a CHANGELOG.md section generated from the
- * commits since the last tag -> commit (package.json + lockfile + CHANGELOG) ->
- * tag vX.Y.Z -> push branch + tag. Pushing the tag fires the Release workflow,
- * which builds again and publishes to npm + creates a GitHub Release. So this
- * script never needs an npm token locally.
+ * package.json (no tag yet) -> write the CHANGELOG.md section -> commit
+ * (package.json + lockfile + CHANGELOG) -> tag vX.Y.Z -> push branch + tag.
+ * Pushing the tag fires the Release workflow, which builds again, publishes to
+ * npm, and uses the version's CHANGELOG section as the GitHub Release body.
+ * So this script never needs an npm token locally.
+ *
+ * Curated notes: write the entries under a `## Unreleased` heading in
+ * CHANGELOG.md before releasing; this script then relabels that section to the
+ * new version (keeping your words) instead of generating bullets from commit
+ * subjects. With no `## Unreleased` section it falls back to commit subjects.
  */
 import { execSync } from 'node:child_process'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -81,6 +86,15 @@ console.log(`  跟踪进度：仓库 Actions 页，或 npm view dsh-model-pro ve
 function updateChangelog(version) {
   const path = 'CHANGELOG.md'
   const date = new Date().toISOString().slice(0, 10)
+
+  // Curated path: a hand-written `## Unreleased` section becomes this version.
+  const seeded = existsSync(path) ? readFileSync(path, 'utf8') : '# Changelog\n'
+  if (/^##\s+Unreleased\b/m.test(seeded)) {
+    const next = seeded.replace(/^##\s+Unreleased\b[^\n]*$/m, `## ${version} — ${date}`)
+    writeFileSync(path, next.replace(/\s*$/, '\n'))
+    console.log(`\x1b[36m✎ CHANGELOG.md：已把「## Unreleased」段落标记为 ${version}。\x1b[0m`)
+    return
+  }
 
   // Commits since the previous tag (fall back to whole history on first tag).
   const prevTag = tryCapture('git describe --tags --abbrev=0')

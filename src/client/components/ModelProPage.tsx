@@ -8,6 +8,7 @@ import { CreateForm } from './CreateForm'
 import { ProviderCard } from './ProviderCard'
 import { ProviderEditor, findScrollableAncestor, type EditorTab } from './ProviderEditor'
 import { RoutesPanel } from './RoutesPanel'
+import { PluginBadges } from './PluginBadges'
 
 interface Props {
   t: TFunc
@@ -172,6 +173,7 @@ export function ModelProPage({ t, call }: Props) {
               {creating ? t('cancel') : t('newProvider')}
             </button>
           )}
+          <PluginBadges t={t} />
         </div>
       </div>
       <p className="mpro-intro">{t('intro')}</p>

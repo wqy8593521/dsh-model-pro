@@ -19,6 +19,10 @@ import { writeFileSync, readFileSync } from 'node:fs'
 
 const PKG = 'dsh-model-pro'
 
+// 版本号在构建期注入客户端，供「关于 / 版本」徽标显示，避免运行时读文件。
+const PKG_VERSION = JSON.parse(readFileSync('package.json', 'utf8')).version
+const DEFINE = { __MPRO_VERSION__: JSON.stringify(PKG_VERSION) }
+
 // Framework packages the runtime provides — never bundle these.
 const HOST_EXTERNAL = [
   '@deepseek-ai/*',
@@ -41,6 +45,7 @@ async function buildHost() {
     platform: 'node',
     target: 'es2022',
     external: HOST_EXTERNAL,
+    define: DEFINE,
     logLevel: 'info',
   })
 }
@@ -57,6 +62,7 @@ async function buildClient() {
     jsxFactory: 'React.createElement',
     jsxFragment: 'React.Fragment',
     external: CLIENT_EXTERNAL,
+    define: DEFINE,
     logLevel: 'info',
   })
   const body = result.outputFiles[0].text

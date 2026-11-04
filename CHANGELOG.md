@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1 — 2026-11-04
+
+- fix(loader): **激活失败 `ERR_MODULE_NOT_FOUND: Cannot find package '@deepseek-ai/dsh-typert-protocol'`（DSH 0.2.2-rc.1）。** 插件以 `link:`（软链）方式装进 Profile 时，DSH 的 profile 解析器走 `routeLinked` 分支：只有当**声明方 `package.json` 的 `peerDependencies`**里出现该包名时，`@deepseek-ai/*` 才会被路由到运行时自带的副本（`interception` 路由）；否则退回 `native`，从插件真实目录向上找不到包即报 `ERR_MODULE_NOT_FOUND`。本插件此前只在 `devDependencies` 声明了 `@deepseek-ai/dsh-typert-protocol`，故运行时改由外部解析时解析不到。现把它移入 `peerDependencies`（`>=0.1.0-rc.7 <0.3.0`，`optional: true`），与 `dsh-mnemon`、`@xbzbing/dsh-git-panel` 等已验证插件的写法一致。0.2.2 的版本门禁按 `includePrerelease` 判定，该范围可放行 `0.2.2-rc.1`。
+- feat(about): 设置页右上角新增**一个**齿轮小图标，主页不额外展示版本/更新等内容；点开为「关于」面板：版本号、项目简介、GitHub / npm / Issues 开源链接、**检测更新**（读 npm registry 的 `latest` 与当前版本比对，命中缓存 12h、失败 30min 重试，失败静默降级不影响使用）、**自动检测新版本**开关、**Star** 引导。状态只存 `localStorage`，无宿主依赖、无额外 RPC。
+- fix(client): `dsh.client.inject` 里的 `@deepseek-ai/dsh-client-runtime` 在 0.2.x 并不存在（0.1/0.2 早期也没有该包名），已改为真实提供 `slots` 服务的 `@deepseek-ai/dsh-client-ui-renderer`；保留 `@deepseek-ai/dsh-client-ui-slots` 以兼容旧版本（旧版才提供该包）。
+
 ## 2.1.0 — 2026-10-29
 
 - feat(models): hide/show models, panel-based config, and O(1) capability reads
